@@ -1,0 +1,6 @@
+-keep class com.jarvis.ai.** { *; }
+-keep class com.google.ai.** { *; }
+-dontwarn com.google.ai.**
+-keep class retrofit2.** { *; }
+-keepattributes Signature
+-keepattributes *Annotation*
