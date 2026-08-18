@@ -10,6 +10,7 @@ import com.jarvis.ai.utils.CommandExecutor
 import com.jarvis.ai.utils.CommandParser
 import com.jarvis.ai.utils.SpeechManager
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,9 +38,24 @@ class JarvisViewModel @Inject constructor(
     val isSpeaking = speechManager.isSpeaking
     val amplitude = speechManager.amplitude
 
+    // Hindi Jarvis greeting on startup
+    private val startupGreetings = listOf(
+        "नमस्कार सर! मैं जार्विस हूँ। आपकी क्या सेवा करूँ?",
+        "सुप्रभात सर! जार्विस हाज़िर है। बताइए क्या काम है?",
+        "जी सर, जार्विस तैयार है। आज मैं आपकी कैसे मदद करूँ?"
+    )
+
     init {
         loadMessages()
         setupSpeech()
+        speakStartupGreeting()
+    }
+
+    private fun speakStartupGreeting() {
+        viewModelScope.launch {
+            delay(2000) // Wait for TTS to init
+            speechManager.speak(startupGreetings.random())
+        }
     }
 
     private fun loadMessages() {
@@ -57,6 +73,7 @@ class JarvisViewModel @Inject constructor(
         }
         speechManager.onError = { error ->
             _uiState.update { it.copy(isListening = false) }
+            speechManager.speak(error)
         }
         speechManager.onSpeakDone = {
             _uiState.update { it.copy(isSpeaking = false) }
@@ -64,9 +81,7 @@ class JarvisViewModel @Inject constructor(
     }
 
     fun startListening() {
-        if (isSpeaking.value) {
-            speechManager.stopSpeaking()
-        }
+        if (isSpeaking.value) speechManager.stopSpeaking()
         speechManager.startListening()
         _uiState.update { it.copy(isListening = true) }
     }
@@ -92,19 +107,19 @@ class JarvisViewModel @Inject constructor(
                 val finalResponse = _streamingResponse.value
                 repository.saveAiResponse(finalResponse)
 
-                // Parse and execute command
                 val (_, command) = CommandParser.parseCommand(finalResponse)
                 if (command !is JarvisCommand.Unknown) {
                     commandExecutor.execute(command)
                 }
 
-                // Speak response
+                // Speak in Hindi
                 speechManager.speak(finalResponse)
                 _uiState.update { it.copy(isSpeaking = true, isThinking = false) }
                 _streamingResponse.value = ""
 
             } catch (e: Exception) {
                 _uiState.update { it.copy(isThinking = false) }
+                speechManager.speak("माफ़ करें सर, कुछ तकनीकी समस्या आ गई।")
             }
         }
     }
@@ -116,6 +131,7 @@ class JarvisViewModel @Inject constructor(
     fun clearHistory() {
         viewModelScope.launch {
             repository.clearHistory()
+            speechManager.speak("बातचीत का इतिहास साफ़ कर दिया गया, सर।")
         }
     }
 

@@ -42,11 +42,11 @@ class SplashActivity : ComponentActivity() {
 fun SplashScreen(onFinished: () -> Unit) {
     var bootStep by remember { mutableIntStateOf(0) }
     val bootMessages = listOf(
-        "INITIALIZING JARVIS SYSTEMS...",
-        "LOADING NEURAL NETWORKS...",
-        "CALIBRATING AI CORE...",
-        "ESTABLISHING SECURE CONNECTION...",
-        "SYSTEMS ONLINE. HELLO, SIR."
+        "जार्विस सिस्टम शुरू हो रहा है...",
+        "न्यूरल नेटवर्क लोड हो रहा है...",
+        "AI कोर कैलिब्रेट हो रहा है...",
+        "सुरक्षित कनेक्शन स्थापित हो रहा है...",
+        "सिस्टम तैयार है। नमस्कार, सर।"
     )
 
     val alpha by animateFloatAsState(

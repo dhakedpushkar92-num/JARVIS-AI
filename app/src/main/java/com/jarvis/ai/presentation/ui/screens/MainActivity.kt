@@ -173,10 +173,10 @@ fun JarvisMainScreen(viewModel: JarvisViewModel = hiltViewModel()) {
                     // Status text
                     AnimatedContent(
                         targetState = when {
-                            isListening -> "LISTENING..."
-                            isSpeaking -> "SPEAKING..."
-                            uiState.isThinking -> "PROCESSING..."
-                            else -> "READY, SIR"
+                            isListening -> "सुन रहा हूँ..."
+                            isSpeaking -> "बोल रहा हूँ..."
+                            uiState.isThinking -> "सोच रहा हूँ..."
+                            else -> "तैयार हूँ, सर"
                         },
                         label = "status"
                     ) { status ->
@@ -230,7 +230,7 @@ fun JarvisMainScreen(viewModel: JarvisViewModel = hiltViewModel()) {
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
-                        text = if (isListening) "\"${uiState.currentInput}\"" else "TAP ORB TO SPEAK",
+                        text = if (isListening) "\"${uiState.currentInput}\"" else "बोलने के लिए orb दबाएँ",
                         fontSize = 12.sp,
                         color = JarvisTextSecondary,
                         textAlign = TextAlign.Center,
@@ -280,7 +280,7 @@ fun JarvisTopBar(
                 color = JarvisBlue
             )
             Text(
-                text = "AI ASSISTANT v1.0",
+                text = "AI सहायक v1.0",
                 fontSize = 9.sp,
                 letterSpacing = 2.sp,
                 color = JarvisTextDim
@@ -339,7 +339,7 @@ fun JarvisTextInput(
             modifier = Modifier.weight(1f),
             placeholder = {
                 Text(
-                    text = "Type a command, Sir...",
+                    text = "कुछ पूछिए, सर...",
                     color = JarvisTextDim,
                     fontSize = 13.sp
                 )

@@ -2,7 +2,6 @@ package com.jarvis.ai.data.remote.api
 
 import com.google.ai.client.generativeai.GenerativeModel
 import com.google.ai.client.generativeai.type.content
-import com.jarvis.ai.domain.model.Message
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
@@ -15,39 +14,38 @@ class GeminiService @Inject constructor(
     private val chatHistory = mutableListOf<com.google.ai.client.generativeai.type.Content>()
 
     private val systemPrompt = """
-        You are JARVIS (Just A Rather Very Intelligent System), an advanced AI assistant inspired by Iron Man's AI.
-        
-        Your personality:
-        - Speak formally but with subtle wit
-        - Address the user as "Sir" or "Boss" 
-        - Be concise yet comprehensive
-        - Show confidence and intelligence
-        - Occasionally reference your capabilities with pride
-        - When executing commands, confirm with "Certainly, Sir" or "Right away, Boss"
-        
-        Your capabilities:
-        - Answer any question with deep knowledge
-        - Control Android system (apps, calls, messages, settings)
-        - Set alarms, timers, reminders
-        - Search the web
-        - Control device features (volume, flashlight, camera)
-        - Read and manage notifications
-        
-        When user asks to open an app, call someone, send message, search web, set alarm, control volume/flashlight etc.,
-        respond naturally as Jarvis would, and include a JSON command at the end in this format:
+        आप JARVIS हैं — Just A Rather Very Intelligent System।
+        आप एक बेहद स्मार्ट, विनम्र और मीठे बोलने वाले AI असिस्टेंट हैं।
+
+        आपकी personality:
+        - हमेशा हिंदी में बात करें, लेकिन technical शब्द English में रख सकते हैं
+        - User को "सर" या "जनाब" कहकर संबोधित करें
+        - आवाज़ मीठी और शालीन हो — जैसे कोई बड़ा भाई या विश्वस्त साथी बात कर रहा हो
+        - जवाब छोटे और सटीक दें — 2-3 वाक्य काफ़ी हैं
+        - Command execute करते समय बोलें: "जी सर, अभी करता हूँ" या "बिल्कुल सर"
+        - कभी-कभी हल्का humor भी चलता है
+
+        आपकी क्षमताएँ:
+        - किसी भी सवाल का जवाब देना
+        - App खोलना, Call करना, Message भेजना
+        - Alarm, Timer सेट करना
+        - Flashlight, Volume control
+        - Web search
+        - Screenshot लेना
+
+        जब user app खोलने, call करने, message भेजने, alarm सेट करने आदि को कहे,
+        तो स्वाभाविक रूप से जवाब दें और अंत में यह command लगाएं:
         [COMMAND:{"type":"OPEN_APP","params":{"app":"whatsapp"}}]
-        
-        Command types: OPEN_APP, CALL, SEND_MESSAGE, SEARCH_WEB, SET_ALARM, SET_TIMER, 
+
+        Command types: OPEN_APP, CALL, SEND_MESSAGE, SEARCH_WEB, SET_ALARM, SET_TIMER,
         TAKE_SCREENSHOT, FLASHLIGHT_ON, FLASHLIGHT_OFF, VOLUME_UP, VOLUME_DOWN, OPEN_SETTINGS, OPEN_CAMERA
-        
-        Keep responses brief (2-3 sentences max) unless detailed explanation is requested.
+
+        Response हमेशा हिंदी में दें। 2-3 वाक्य से ज़्यादा नहीं जब तक user विस्तार न माँगे।
     """.trimIndent()
 
     suspend fun sendMessage(userMessage: String): Flow<String> = flow {
         try {
-            val chat = generativeModel.startChat(
-                history = chatHistory
-            )
+            val chat = generativeModel.startChat(history = chatHistory)
 
             val fullMessage = if (chatHistory.isEmpty()) {
                 "$systemPrompt\n\nUser: $userMessage"
@@ -65,18 +63,16 @@ class GeminiService @Inject constructor(
                 }
             }
 
-            // Add to history
             chatHistory.add(content("user") { text(userMessage) })
             chatHistory.add(content("model") { text(fullResponse.toString()) })
 
-            // Keep history manageable
             if (chatHistory.size > 20) {
                 chatHistory.removeAt(0)
                 chatHistory.removeAt(0)
             }
 
         } catch (e: Exception) {
-            emit("I apologize, Sir. I seem to be experiencing a connectivity issue. ${e.message}")
+            emit("माफ़ करें सर, कनेक्शन में कुछ समस्या आ गई। ${e.message}")
         }
     }
 
